@@ -1,26 +1,3 @@
-function fish_greeting
-    # intentionally left blank
-end
-
-
-function __fd
-    set p (fd -H --no-ignore --exclude node_modules --exclude .git --type d 2> /dev/null | fzf +m)
-
-    if test $p
-        cd $p
-        commandline -f repaint
-    end
-end
-
-
-function fish_user_key_bindings
-    bind \b backward-kill-path-component
-    bind \e\[3\;5~ kill-word
-    bind \ed __fd
-    bind \eq 'cmatrix -s'
-    bind \eb 'tmux new-window btm'
-end
-
 set -x XDG_DATA_HOME $HOME/.local/share
 set -x XDG_CONFIG_HOME $HOME/.config
 set -x XDG_STATE_HOME $HOME/.local/state
@@ -44,17 +21,31 @@ set -x JULIA_DEPOT_PATH $XDG_DATA_HOME/julia ""$JULIA_DEPOT_PATH
 set -x IPYTHONDIR $XDG_CONFIG_HOME/ipython
 set -x PUB_CACHE $XDG_CACHE_HOME/pub-cache
 
-set fish_user_paths "$HOME/.pub-cache/bin" "$HOME/.local/bin" "$GOPATH/bin" "$CARGO_HOME/bin" "$HOME/fvm/default/bin" $fish_user_paths
+set fish_user_paths "$XDG_CACHE_HOME/pub-cache/bin" "$HOME/fvm/default/bin" "$HOME/.local/bin" "$GOPATH/bin" "$CARGO_HOME/bin" "$HOME/.elan/bin" $fish_user_paths
 
 set -x TERM tmux-256color
 set -x EDITOR nvim
 set -x VISUAL code
 set -x JULIA_NUM_THREADS (nproc)
-set -x DOTNET_CLI_TELEMETRY_OPTOUT 1
-set -x PIPENV_DONT_LOAD_ENV 1
+
+# start tmux session, which will replace the current process completely
+if status is-interactive
+    and not set -q TMUX
+    exec tmux
+end
+
+function fish_greeting
+    # intentionally left blank
+end
+
+function fish_user_key_bindings
+    set -g fish_key_bindings fish_vi_key_bindings
+
+    bind --mode insert alt-backspace backward-kill-path-component
+    bind --mode insert alt-b 'tmux new-window btm'
+end
 
 if status --is-interactive
-    # abbreviations
     abbr -g gp 'git push'
     abbr -g gpl 'git pull'
     abbr -g gcl --set-cursor 'git clone ssh://git@github.com/%'
@@ -91,6 +82,7 @@ if status --is-interactive
     abbr -g tokei 'tokei --num-format underscores'
 
     abbr -g croc 'croc --yes'
+    abbr -g matrix 'cmatrix -b -s'
 
     # aliases
     alias ls lsd
@@ -159,7 +151,9 @@ function upgrade --description "Full system upgrade. Linux package manager as we
 
     yay
     rustup update
-    cargo install --list | rg ' v\\d.+:' -r '' | RUSTFLAGS='-C target-cpu=native' xargs cargo install --locked
+    for crate in (cargo install --list | rg ' v\\d.+:' -r '')
+        RUSTFLAGS='-C target-cpu=native' cargo install $crate --locked
+    end
 end
 
 function file-parts
@@ -184,6 +178,10 @@ function imgs-to-pdf --description "this works in place, will compress imgs"
     mogrify -auto-orient -strip -interlace Plane -gaussian-blur 0.05 -quality 85% $argv
 
     convert $argv out.pdf
+end
+
+function merge-pdfs
+    qpdf --empty --pages $argv -- out.pdf
 end
 
 function update-mirrors
