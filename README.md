@@ -1,3 +1,3 @@
-# computer setup
+See [linux](./linux) for my Arch/MacOs setup.
 
-contains my computer setups
+See [windows](./windows) for my old Windows setup.
