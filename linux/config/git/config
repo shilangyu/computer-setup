@@ -31,3 +31,5 @@
     line-numbers-zero-style = "#8c8c8c"
 [merge]
 	conflictStyle = zdiff3
+[rerere]
+	enabled = true

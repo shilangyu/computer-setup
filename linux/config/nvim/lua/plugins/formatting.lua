@@ -19,7 +19,7 @@ return {
 			rust = { "rustfmt" },
 			typst = { "typstyle" },
 		},
-		format_on_save = { timeout_ms = 500, lsp_fallback = true },
+		format_on_save = { timeout_ms = 500, lsp_format = "fallback" },
 		formatters = {
 			denofmt = {
 				command = "deno",
@@ -39,7 +39,8 @@ return {
 				args = { "fmt", "--stdin" },
 			},
 			swiftfmt = {
-				command = "swift-format",
+				command = "swift",
+				args = { "format", "-" },
 			},
 			dartfmt = {
 				command = "dart",

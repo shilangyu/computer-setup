@@ -5,17 +5,28 @@ return {
 	build = ":TSUpdate",
 	init = function()
 		vim.api.nvim_create_autocmd("FileType", {
-			-- TODO: find out if incremental_selection is interesting
 			callback = function()
 				local ok, _ = pcall(vim.treesitter.start)
 				if not ok then
 					return
 				end
 				vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-				-- vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-				-- vim.wo[0][0].foldmethod = 'expr'
+				vim.wo.foldmethod = "expr"
+				vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 			end,
 		})
+		vim.api.nvim_create_autocmd("User", {
+			pattern = "TSUpdate",
+			callback = function()
+				require("nvim-treesitter.parsers").rocq = {
+					install_info = {
+						url = "https://github.com/aruzdh/tree-sitter-rocq",
+						queries = "queries",
+					},
+				}
+			end,
+		})
+
 		local ensure_installed = {
 			"c",
 			"cpp",
@@ -32,6 +43,7 @@ return {
 			"query",
 			"rust",
 			"yaml",
+			"rocq",
 			"scala",
 			"svelte",
 			"tsx",

@@ -22,7 +22,7 @@ return {
 			lualine_x = {
 				{ "macro-recording", fmt = show_macro_recording, color = "WarningMsg" },
 			},
-			lualine_y = { "filetype" },
+			lualine_y = { "searchcount", "filetype" },
 			lualine_z = { "location" },
 		},
 	},
