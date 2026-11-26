@@ -4,9 +4,6 @@
 set config_backup \
     Code/User/ \
     fish/ \
-    neofetch/ \
-    typer-go/ \
-    omnirun/ \
     starship.toml \
     tmux/ \
     alacritty/ \
@@ -14,7 +11,6 @@ set config_backup \
     nvim/ \
     mpv/ \
     lsd/ \
-    kmonad/
     git/ \
     lazygit/ \
     bat/
